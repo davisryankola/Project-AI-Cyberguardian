@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Console | AI-Driven Cyber-Guardian</title>
+    <style>
+        :root {
+            --neon-green: #d41010;
+            --neon-red: #ef4444;
+            --bg-dark: #050505;
+            --card-bg: #1e293b;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+
+        body {
+            margin: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            padding: 24px;
+            box-sizing: border-box;
+        }
+
+        .container { max-width: 1220px; margin: 0 auto; }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            border-bottom: 2px solid var(--card-bg);
+            padding-bottom: 16px;
+            margin-bottom: 24px;
+        }
+
+        header h1 { font-size: 1.5rem; color: var(--neon-green); margin: 0; }
+        header p { font-size: 0.85rem; color: var(--text-muted); margin: 4px 0 0 0; }
+
+        .header-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+
+        .btn-top {
+            padding: 9px 14px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+            border: 1px solid #334155;
+            background: var(--card-bg);
+            color: var(--text-main);
+            transition: 0.2s;
+        }
+        .btn-top:hover { background: #334155; }
+        .btn-top.logout { border-color: rgba(239, 68, 68, 0.4); color: #fca5a5; }
+        .btn-top.logout:hover { background: rgba(239, 68, 68, 0.2); }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 14px;
+            margin-bottom: 24px;
+        }
+
+        .metric-card {
+            background-color: var(--card-bg);
+            padding: 16px;
+            border-radius: 8px;
+            text-align: center;
+            border-left: 4px solid var(--neon-green);
+        }
+        .metric-card.alert { border-left-color: var(--neon-red); }
+        .metric-card.info { border-left-color: #ade907; }
+        .metric-value { font-size: 1.7rem; font-weight: bold; margin-bottom: 4px; }
+        .metric-label { font-size: 0.74rem; color: var(--text-muted); text-transform: uppercase; }
+
+        .dashboard-columns {
+            display: grid;
+            grid-template-columns: 1fr 1.15fr;
+            gap: 24px;
+        }
+        @media (max-width: 920px) {
+            .dashboard-columns { grid-template-columns: 1fr; }
+        }
+
+        .section-title { font-size: 1.05rem; margin-bottom: 10px; color: var(--text-main); font-weight: bold; display: flex; justify-content: space-between; align-items: center; }
+
+        .control-panel {
+            background-color: var(--card-bg);
+            padding: 18px;
+            border-radius: 8px;
+            margin-bottom: 22px;
+        }
+
+        label { display: block; font-size: 0.8rem; color: var(--text-muted); margin-top: 10px; margin-bottom: 4px; }
+        label:first-of-type { margin-top: 0; }
+
+        select, input, textarea, button.action-btn {
+            width: 100%;
+            padding: 10px;
+            border-radius: 6px;
+            border: 1px solid #334155;
+            font-size: 0.88rem;
+            box-sizing: border-box;
+            background-color: #0f172a;
+            color: white;
+            font-family: inherit;
+        }
+        textarea { resize: vertical; min-height: 70px; }
+        select { background-color: #334155; border: none; }
+
+        .mode-tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 14px;
+            border-bottom: 1px solid #334155;
+            padding-bottom: 10px;
+        }
+        .mode-tab-btn {
+            flex: 1;
+            padding: 8px;
+            border-radius: 6px;
+            border: 1px solid #334155;
+            background: #0f172a;
+            color: #94a3b8;
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .mode-tab-btn.active {
+            background: #c4e606;
+            color: #fff;
+            border-color: #3b82f6;
+        }
+
+        .adaptive-banner {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 6px;
+            padding: 10px 12px;
+            margin-top: 12px;
+            font-size: 0.82rem;
+        }
+        .adaptive-banner input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+
+        .btn-launch {
+            background-color: #3b82f6 !important;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 14px;
+            border: none !important;
+            transition: 0.2s;
+        }
+        .btn-launch:hover { background-color: #2563eb !important; }
+
+        .btn-report-gen {
+            background-color: #059669 !important;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+            border: none !important;
+            transition: 0.2s;
+        }
+        .btn-report-gen:hover { background-color: #047857 !important; }
+
+        .btn-add-user {
+            background-color: var(--neon-green) !important;
+            color: #0f172a !important;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 14px;
+            border: none !important;
+            transition: 0.2s;
+        }
+        .btn-add-user:hover { background-color: #059669 !important; color: white !important; }
+
+        .dept-difficulty-config {
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 6px;
+            padding: 10px;
+            margin-top: 8px;
+        }
+        .dept-diff-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+            font-size: 0.82rem;
+        }
+        .dept-diff-row:last-child { margin-bottom: 0; }
+        .dept-diff-row select { width: 130px; padding: 5px 8px; font-size: 0.78rem; }
+
+        .staff-list { background-color: var(--card-bg); border-radius: 8px; padding: 12px 16px; margin-bottom: 22px; }
+        .staff-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            padding: 11px 4px;
+            border-bottom: 1px solid #334155;
+        }
+        .staff-row:last-child { border-bottom: none; }
+        .staff-info div { font-size: 0.92rem; font-weight: 600; }
+        .staff-info span { font-size: 0.77rem; color: var(--text-muted); }
+
+        .staff-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+        .badge { padding: 4px 9px; border-radius: 4px; font-size: 0.78rem; font-weight: bold; }
+        .badge-safe { background-color: rgba(16, 185, 129, 0.2); color: var(--neon-green); }
+        .badge-risk { background-color: rgba(239, 68, 68, 0.2); color: var(--neon-red); }
+        .badge-tier { background-color: rgba(59, 130, 246, 0.18); color: #93c5fd; font-size: 0.7rem; }
+
+        .btn-mini {
+            padding: 5px 9px;
+            border-radius: 5px;
+            border: 1px solid #475569;
+            background: #0f172a;
+            color: #e2e8f0;
+            font-size: 0.75rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .btn-mini:hover { background: #334155; }
+        .btn-mini.del { border-color: rgba(239, 68, 68, 0.45); color: #fca5a5; }
+        .btn-mini.del:hover { background: rgba(239, 68, 68, 0.2); }
+
+        /* --- AUDIT LOG FEED --- */
+        .audit-panel {
+            background-color: var(--card-bg);
+            border-radius: 8px;
+            padding: 14px 16px;
+            max-height: 360px;
+            overflow-y: auto;
+        }
+        .audit-item {
+            padding: 9px 10px;
+            border-bottom: 1px solid #334155;
+            font-size: 0.8rem;
+            line-height: 1.45;
+        }
+        .audit-item:last-child { border-bottom: none; }
+        .audit-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 3px; }
+        .sev-tag {
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.68rem;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+        .sev-CRITICAL { background: rgba(239, 68, 68, 0.22); color: #fca5a5; }
+        .sev-WARNING { background: rgba(245, 158, 11, 0.22); color: #fcd34d; }
+        .sev-SUCCESS { background: rgba(16, 185, 129, 0.22); color: #6ee7b7; }
+        .sev-INFO { background: rgba(59, 130, 246, 0.2); color: #93c5fd; }
+
+        .status-msg {
+            margin-top: 10px;
+            font-size: 0.82rem;
+            padding: 8px 10px;
+            border-radius: 6px;
+            display: none;
+        }
+        .status-msg.ok { display: block; background: rgba(16, 185, 129, 0.15); color: #6ee7b7; border: 1px solid #10b981; }
+        .status-msg.err { display: block; background: rgba(239, 68, 68, 0.15); color: #fca5a5; border: 1px solid #ef4444; }
+
+        /* --- MODALS --- */
+        .modal {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background-color: rgba(15, 23, 42, 0.92); z-index: 100; justify-content: center; align-items: center; box-sizing: border-box; padding: 20px;
+        }
+        .edit-modal-card {
+            background: #1e293b;
+            border: 1px solid #475569;
+            border-radius: 10px;
+            padding: 24px;
+            width: 100%;
+            max-width: 440px;
+            color: #f8fafc;
+        }
+        .edit-modal-card h3 { margin: 0 0 14px 0; color: var(--neon-green); }
+        .modal-btn-row { display: flex; gap: 10px; margin-top: 18px; }
+
+        /* --- PRINTABLE REPORT MODAL & STYLES --- */
+        .report-modal-content {
+            background-color: #ffffff;
+            color: #0f172a;
+            padding: 40px;
+            border-radius: 8px;
+            max-width: 850px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-sizing: border-box;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+        }
+        .report-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 3px solid #0f172a;
+            padding-bottom: 15px;
+            margin-bottom: 25px;
+        }
+        .report-brand { font-size: 1.4rem; font-weight: 800; color: #0f172a; }
+        .report-brand span { color: #059669; }
+        .report-meta { font-size: 0.82rem; color: #64748b; text-align: right; line-height: 1.4; }
+        .report-section-title {
+            font-size: 1.05rem; font-weight: 700; color: #0f172a; margin: 25px 0 12px 0;
+            text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 1px solid #cbd5e1; padding-bottom: 5px;
+        }
+        .report-summary-cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 25px; }
+        .report-card { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 12px; text-align: center; }
+        .report-card-val { font-size: 1.6rem; font-weight: 800; color: #0f172a; }
+        .report-card-lbl { font-size: 0.7rem; color: #64748b; text-transform: uppercase; font-weight: 600; margin-top: 3px; }
+        .report-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; margin-bottom: 25px; }
+        .report-table th, .report-table td { border: 1px solid #e2e8f0; padding: 10px 12px; text-align: left; }
+        .report-table th { background-color: #f1f5f9; color: #334155; font-weight: 700; text-transform: uppercase; font-size: 0.75rem; }
+        .report-table tr:nth-child(even) { background-color: #f8fafc; }
+        .report-recommendations {
+            background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 6px;
+            padding: 15px 20px; font-size: 0.85rem; color: #166534; line-height: 1.5; margin-bottom: 25px;
+        }
+        .report-recommendations ul { margin: 8px 0 0 0; padding-left: 20px; }
+        .report-signature-block {
+            display: flex; justify-content: space-between; margin-top: 40px; padding-top: 20px;
+            border-top: 1px dashed #cbd5e1; font-size: 0.82rem; color: #475569;
+        }
+        .report-actions-bar { display: flex; justify-content: flex-end; gap: 12px; margin-bottom: 20px; }
+        .btn-print-action { background: #0f172a; color: #fff; border: none; padding: 10px 20px; border-radius: 6px; font-weight: 700; cursor: pointer; }
+        .btn-close-action { background: #e2e8f0; color: #475569; border: none; padding: 10px 20px; border-radius: 6px; font-weight: 700; cursor: pointer; }
+
+        @media print {
+            body { background: white !important; color: black !important; padding: 0 !important; }
+            .container { display: none !important; }
+            #report-modal { display: block !important; position: static !important; background: white !important; padding: 0 !important; }
+            .report-modal-content { box-shadow: none !important; max-width: 100% !important; padding: 0 !important; max-height: none !important; overflow: visible !important; }
+            .report-actions-bar { display: none !important; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div>
+                <h1>AI-Driven Cyber-Guardian — Security Console</h1>
+                <p>Thika MSME Node Architecture &amp; ThikaMail Policy Controller</p>
+            </div>
+            <div class="header-actions">
+                <a href="/?tab=user" target="_blank" class="btn-top">↗ Open ThikaMail Client (New Tab)</a>
+                <a href="/logout/admin" class="btn-top logout">Log Out</a>
+            </div>
+        </header>
+
+        <div class="metrics-grid">
+            <div class="metric-card">
+                <div class="metric-value" id="global-hrn">50</div>
+                <div class="metric-label">Avg Human Risk (HRN)</div>
+            </div>
+            <div class="metric-card alert">
+                <div class="metric-value" id="total-clicks">0</div>
+                <div class="metric-label">Simulated Failures</div>
+            </div>
+            <div class="metric-card info">
+                <div class="metric-value" id="total-dispatched">0</div>
+                <div class="metric-label">Simulations Sent</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-value" id="total-reported">0</div>
+                <div class="metric-label">Phish Thwarted</div>
+            </div>
+        </div>
+
+        <div class="dashboard-columns">
+            <!-- LEFT COLUMN: Campaign Controller & User Provisioning -->
+            <div>
+                <div class="section-title">⚙️ Campaign &amp; Simulation Controller</div>
+                <div class="control-panel">
+                    <div class="mode-tabs">
+                        <button type="button" id="mode-btn-template" class="mode-tab-btn active" onclick="switchCampaignMode('template')">📋 Quick Template</button>
+                        <button type="button" id="mode-btn-custom" class="mode-tab-btn" onclick="switchCampaignMode('custom')">🎯 Custom Phish Composer</button>
+                    </div>
+
+                    <label>Select Target Employee:</label>
+                    <select id="employee-select"></select>
+
+                    <!-- QUICK TEMPLATE MODE -->
+                    <div id="campaign-template-box">
+                        <label>Email Payload Type:</label>
+                        <select id="payload-type">
+                            <option value="unsafe">🚨 Unsafe (Phishing Simulation)</option>
+                            <option value="safe">✅ Safe (Legitimate Internal Notice)</option>
+                        </select>
+
+                        <div class="adaptive-banner">
+                            <div>
+                                <strong style="color: #38bdf8;">🤖 Auto-Adaptive AI Difficulty</strong>
+                                <div style="font-size: 0.74rem; color: #94a3b8;">Scales difficulty automatically from target's live HRN</div>
+                            </div>
+                            <input type="checkbox" id="auto-adaptive-toggle" checked onchange="toggleAdaptiveUI()">
+                        </div>
+
+                        <div id="manual-diff-wrapper" style="margin-top: 10px; opacity: 0.45; pointer-events: none;">
+                            <label>Manual Department Difficulty Override:</label>
+                            <div class="dept-difficulty-config">
+                                <div class="dept-diff-row">
+                                    <span>Finance Department:</span>
+                                    <select id="diff-Finance">
+                                        <option value="easy">Easy</option>
+                                        <option value="medium" selected>Medium</option>
+                                        <option value="hard">Hard (2FA/Login)</option>
+                                    </select>
+                                </div>
+                                <div class="dept-diff-row">
+                                    <span>HR Department:</span>
+                                    <select id="diff-HR">
+                                        <option value="easy" selected>Easy</option>
+                                        <option value="medium">Medium</option>
+                                        <option value="hard">Hard (2FA/Login)</option>
+                                    </select>
+                                </div>
+                                <div class="dept-diff-row">
+                                    <span>Supply Chain Dept:</span>
+                                    <select id="diff-Supply Chain">
+                                        <option value="easy">Easy</option>
+                                        <option value="medium">Medium</option>
+                                        <option value="hard" selected>Hard (2FA/Login)</option>
+                                    </select>
+                                </div>
+                                <div class="dept-diff-row">
+                                    <span>Other Departments:</span>
+                                    <select id="diff-General">
+                                        <option value="easy">Easy</option>
+                                        <option value="medium" selected>Medium</option>
+                                        <option value="hard">Hard (2FA/Login)</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <button class="action-btn btn-launch" id="btn-launch" onclick="sendEmailPayload()">📤 Dispatch Simulation to ThikaMail</button>
+                    </div>
+
+                    <!-- CUSTOM PHISHING COMPOSER MODE -->
+                    <div id="campaign-custom-box" style="display: none;">
+                        <label>Classification &amp; Trap Mechanism:</label>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                            <select id="custom-is-safe">
+                                <option value="0">🚨 Unsafe Phishing Trap</option>
+                                <option value="1">✅ Safe Internal Email</option>
+                            </select>
+                            <select id="custom-email-type">
+                                <option value="link">Direct Link Click Trap</option>
+                                <option value="login">Fake Login Portal</option>
+                                <option value="2fa">Fake 2FA OTP Trap</option>
+                            </select>
+                        </div>
+
+                        <label>Spoofed / Display Sender Name:</label>
+                        <input type="text" id="custom-sender-name" placeholder="e.g. KRA iTax Compliance Desk">
+
+                        <label>Sender Email Address:</label>
+                        <input type="text" id="custom-sender-email" placeholder="e.g. notices@kra-tax-ke.net">
+
+                        <label>Email Subject:</label>
+                        <input type="text" id="custom-subject" placeholder="e.g. Immediate PIN Audit Required">
+
+                        <label>Email Body Message:</label>
+                        <textarea id="custom-body" placeholder="Write the phishing lure or internal notice text..."></textarea>
+
+                        <label>Embedded Link URL (Optional):</label>
+                        <input type="text" id="custom-link" placeholder="e.g. http://kra-tax-ke.net/verify">
+
+                        <label>Red Flags to Teach on Failure (Comma-separated):</label>
+                        <input type="text" id="custom-red-flags" placeholder="e.g. Fake .net domain, Urgent audit threat">
+
+                        <button class="action-btn btn-launch" id="btn-launch-custom" onclick="sendCustomPayload()">🎯 Inject Custom Email Payload</button>
+                    </div>
+
+                    <button class="action-btn btn-report-gen" onclick="openReportModal()">📄 Generate Executive Report</button>
+                </div>
+
+                <!-- ADD NEW USER PANEL -->
+                <div class="section-title">➕ Provision New Employee Account</div>
+                <div class="control-panel">
+                    <form onsubmit="addNewUser(event)">
+                        <label>Full Name:</label>
+                        <input type="text" id="new-user-name" placeholder="e.g. Grace Mwangi" required>
+
+                        <label>Corporate Email (@thika.co.ke):</label>
+                        <input type="email" id="new-user-email" placeholder="e.g. mwangi.g@thika.co.ke" required>
+
+                        <label>Department:</label>
+                        <select id="new-user-dept">
+                            <option value="Finance">Finance</option>
+                            <option value="HR">HR</option>
+                            <option value="Supply Chain">Supply Chain</option>
+                            <option value="IT">IT</option>
+                            <option value="Operations">Operations</option>
+                        </select>
+
+                        <label>Initial Password:</label>
+                        <input type="password" id="new-user-password" placeholder="Assign ThikaMail password" required>
+
+                        <button type="submit" class="action-btn btn-add-user">Create Corporate Account</button>
+                    </form>
+                    <div id="add-user-msg" class="status-msg"></div>
+                </div>
+            </div>
+
+            <!-- RIGHT COLUMN: Staff Registry & Live Security Audit Log -->
+            <div>
+                <div class="section-title">👥 Staff Risk Registry &amp; Access Control</div>
+                <div class="staff-list" id="staff-list"></div>
+
+                <div class="section-title">
+                    <span>📜 Live Security &amp; Authentication Audit Log</span>
+                    <span style="font-size: 0.75rem; color: #94a3b8; font-weight: normal;">Auto-syncing</span>
+                </div>
+                <div class="audit-panel" id="audit-log-list"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- EDIT USER MODAL -->
+    <div class="modal" id="edit-user-modal">
+        <div class="edit-modal-card">
+            <h3>✏️ Edit Employee Account</h3>
+            <input type="hidden" id="edit-user-id">
+            <label>Corporate Email (Read-Only):</label>
+            <input type="text" id="edit-user-email" disabled style="opacity: 0.6;">
+
+            <label>Full Name:</label>
+            <input type="text" id="edit-user-name" required>
+
+            <label>Department:</label>
+            <select id="edit-user-dept">
+                <option value="Finance">Finance</option>
+                <option value="HR">HR</option>
+                <option value="Supply Chain">Supply Chain</option>
+                <option value="IT">IT</option>
+                <option value="Operations">Operations</option>
+            </select>
+
+            <label>Human Risk Score (HRN 0–100):</label>
+            <input type="number" id="edit-user-hrn" min="0" max="100">
+
+            <label>New Password (leave blank to keep current password):</label>
+            <input type="password" id="edit-user-password" placeholder="Enter new password to reset">
+
+            <div id="edit-user-msg" class="status-msg"></div>
+
+            <div class="modal-btn-row">
+                <button type="button" class="action-btn btn-add-user" style="margin-top: 0;" onclick="saveUserEdits()">Save Changes</button>
+                <button type="button" class="action-btn" style="background: #334155;" onclick="closeEditModal()">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- PRINTABLE SESSION SUMMARY REPORT MODAL -->
+    <div class="modal" id="report-modal">
+        <div class="report-modal-content">
+            <div class="report-actions-bar">
+                <button class="btn-print-action" onclick="window.print()">🖨️ Print Executive Report</button>
+                <button class="btn-close-action" onclick="document.getElementById('report-modal').style.display='none'">Close</button>
+            </div>
+
+            <div class="report-header">
+                <div class="report-brand">
+                    Cyber-Guardian <span>Node Assessment</span>
+                </div>
+                <div class="report-meta">
+                    <strong>Organization:</strong> Thika MSME Infrastructure<br>
+                    <strong>Assessment Date:</strong> <span id="report-date"></span><br>
+                    <strong>Node ID:</strong> THK-SEC-2026-N1
+                </div>
+            </div>
+
+            <div class="report-section-title">📊 Executive Summary &amp; Key Risk Metrics</div>
+            <div class="report-summary-cards">
+                <div class="report-card">
+                    <div class="report-card-val" id="rep-dispatched">0</div>
+                    <div class="report-card-lbl">Simulations Sent</div>
+                </div>
+                <div class="report-card">
+                    <div class="report-card-val" style="color: #ef4444;" id="rep-failures">0</div>
+                    <div class="report-card-lbl">Security Failures</div>
+                </div>
+                <div class="report-card">
+                    <div class="report-card-val" style="color: #10b981;" id="rep-reported">0</div>
+                    <div class="report-card-lbl">Phish Thwarted</div>
+                </div>
+                <div class="report-card">
+                    <div class="report-card-val" id="rep-avg-hrn">50</div>
+                    <div class="report-card-lbl">Avg Risk Index (HRN)</div>
+                </div>
+            </div>
+
+            <div class="report-section-title">👥 Human Risk Score (HRN) &amp; Department Audit</div>
+            <table class="report-table">
+                <thead>
+                    <tr>
+                        <th>Employee Name</th>
+                        <th>Department</th>
+                        <th>Adaptive Tier</th>
+                        <th>Current Risk (HRN)</th>
+                        <th>Security Status</th>
+                    </tr>
+                </thead>
+                <tbody id="report-table-body"></tbody>
+            </table>
+
+            <div class="report-section-title">🚩 Session Threat Vector Summary</div>
+            <div id="report-threat-vectors" style="font-size: 0.85rem; line-height: 1.6; color: #334155; margin-bottom: 25px;"></div>
+
+            <div class="report-section-title">📜 Recent Security &amp; Access Audit Trail</div>
+            <div id="report-audit-trail" style="font-size: 0.82rem; line-height: 1.5; color: #334155; margin-bottom: 25px;"></div>
+
+            <div class="report-section-title">📌 Strategic Remediation Recommendations</div>
+            <div class="report-recommendations">
+                <strong>Cyber-Guardian Engine Recommended Actions:</strong>
+                <ul>
+                    <li>Mandatory enrollment in interactive 2FA &amp; domain-verification modules for high-risk personnel (HRN &gt; 60).</li>
+                    <li>Enforce closed-loop ThikaMail policy blocking external unverified routing and flagging non-.co.ke lookalike domains.</li>
+                    <li>Maintain Auto-Adaptive Difficulty scaling so resilient staff (HRN &lt; 35) are tested against advanced 2FA interception lures.</li>
+                </ul>
+            </div>
+
+            <div class="report-signature-block">
+                <div>
+                    ____________________________________<br>
+                    <strong>Cyber Security Administrator</strong><br>
+                    Thika MSME Defense Operations
+                </div>
+                <div style="text-align: right;">
+                    ____________________________________<br>
+                    <strong>CISO Sign-Off</strong><br>
+                    AI Cyber-Guardian Compliance Node
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let cachedState = { users: [], metrics: {}, threat_logs: [], audit_logs: [] };
+
+        function switchCampaignMode(mode) {
+            document.getElementById('campaign-template-box').style.display = mode === 'template' ? 'block' : 'none';
+            document.getElementById('campaign-custom-box').style.display = mode === 'custom' ? 'block' : 'none';
+            document.getElementById('mode-btn-template').className = 'mode-tab-btn' + (mode === 'template' ? ' active' : '');
+            document.getElementById('mode-btn-custom').className = 'mode-tab-btn' + (mode === 'custom' ? ' active' : '');
+        }
+
+        function toggleAdaptiveUI() {
+            const isAuto = document.getElementById('auto-adaptive-toggle').checked;
+            const wrapper = document.getElementById('manual-diff-wrapper');
+            wrapper.style.opacity = isAuto ? '0.45' : '1';
+            wrapper.style.pointerEvents = isAuto ? 'none' : 'auto';
+        }
+
+        function getDeptDifficulty(dept) {
+            const el = document.getElementById(`diff-${dept}`) || document.getElementById('diff-General');
+            return el ? el.value : 'medium';
+        }
+
+        async function refreshAdminState() {
+            const res = await fetch('/api/admin/state');
+            if (!res.ok) return;
+            cachedState = await res.json();
+
+            document.getElementById('global-hrn').innerText = cachedState.metrics.avg_hrn;
+            document.getElementById('total-clicks').innerText = cachedState.metrics.total_failures;
+            document.getElementById('total-dispatched').innerText = cachedState.metrics.total_dispatched;
+            document.getElementById('total-reported').innerText = cachedState.metrics.total_reported;
+
+            const select = document.getElementById('employee-select');
+            const prevSelected = select.value;
+            select.innerHTML = '';
+            cachedState.users.forEach(u => {
+                const opt = document.createElement('option');
+                opt.value = u.id;
+                opt.textContent = `${u.full_name} (${u.department} · HRN ${u.hrn})`;
+                select.appendChild(opt);
+            });
+            if (prevSelected && [...select.options].some(o => o.value === prevSelected)) {
+                select.value = prevSelected;
+            }
+
+            // Render Staff Registry with Edit & Remove buttons
+            const staffList = document.getElementById('staff-list');
+            staffList.innerHTML = '';
+            if (cachedState.users.length === 0) {
+                staffList.innerHTML = '<div style="color:#94a3b8; font-size:0.85rem; padding:10px;">No active employees provisioned.</div>';
+            } else {
+                cachedState.users.forEach(u => {
+                    const badgeClass = u.hrn > 60 ? 'badge badge-risk' : 'badge badge-safe';
+                    const row = document.createElement('div');
+                    row.className = 'staff-row';
+                    row.innerHTML = `
+                        <div class="staff-info">
+                            <div>${u.full_name}</div>
+                            <span>${u.department} · ${u.email}</span>
+                        </div>
+                        <div class="staff-actions">
+                            <span class="badge badge-tier" title="AI-Adaptive Difficulty Tier">${u.adaptive_difficulty.toUpperCase()}</span>
+                            <span class="${badgeClass}">HRN: ${u.hrn}</span>
+                            <button type="button" class="btn-mini" onclick="openEditModal(${u.id})">✏️ Edit</button>
+                            <button type="button" class="btn-mini del" onclick="removeUser(${u.id})">🗑️ Remove</button>
+                        </div>
+                    `;
+                    staffList.appendChild(row);
+                });
+            }
+
+            // Render Live Security Audit Log
+            const auditPanel = document.getElementById('audit-log-list');
+            auditPanel.innerHTML = '';
+            if (!cachedState.audit_logs || cachedState.audit_logs.length === 0) {
+                auditPanel.innerHTML = '<div style="color:#94a3b8; font-size:0.82rem;">No audit events recorded yet.</div>';
+            } else {
+                cachedState.audit_logs.forEach(log => {
+                    const div = document.createElement('div');
+                    div.className = 'audit-item';
+                    div.innerHTML = `
+                        <div class="audit-top">
+                            <span><span class="sev-tag sev-${log.severity}">${log.severity}</span> <strong>[${log.category}]</strong> ${log.actor}</span>
+                            <span style="color:#64748b; font-size:0.72rem;">${log.created_at}</span>
+                        </div>
+                        <div style="color:#cbd5e1;">${log.details}</div>
+                    `;
+                    auditPanel.appendChild(div);
+                });
+            }
+        }
+
+        async function sendEmailPayload() {
+            const userId = document.getElementById('employee-select').value;
+            const targetUser = cachedState.users.find(u => String(u.id) === String(userId));
+            if (!targetUser) return;
+
+            const payloadType = document.getElementById('payload-type').value;
+            const autoAdaptive = document.getElementById('auto-adaptive-toggle').checked;
+            const difficulty = getDeptDifficulty(targetUser.department);
+
+            const res = await fetch('/api/admin/send_email', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    user_id: userId,
+                    payload_type: payloadType,
+                    auto_adaptive: autoAdaptive,
+                    difficulty
+                })
+            });
+            const data = await res.json();
+
+            if (res.ok) {
+                const btn = document.getElementById('btn-launch');
+                const originalText = btn.innerText;
+                btn.innerText = `✅ Sent to ${targetUser.full_name} (${data.difficulty.toUpperCase()})`;
+                btn.style.backgroundColor = 'var(--neon-green)';
+                await refreshAdminState();
+                setTimeout(() => {
+                    btn.innerText = originalText;
+                    btn.style.backgroundColor = '';
+                }, 2200);
+            }
+        }
+
+        async function sendCustomPayload() {
+            const userId = document.getElementById('employee-select').value;
+            const targetUser = cachedState.users.find(u => String(u.id) === String(userId));
+            if (!targetUser) return;
+
+            const payload = {
+                user_id: userId,
+                is_safe: document.getElementById('custom-is-safe').value === '1',
+                email_type: document.getElementById('custom-email-type').value,
+                sender_name: document.getElementById('custom-sender-name').value,
+                sender_email: document.getElementById('custom-sender-email').value,
+                subject: document.getElementById('custom-subject').value,
+                body: document.getElementById('custom-body').value,
+                link: document.getElementById('custom-link').value,
+                red_flags: document.getElementById('custom-red-flags').value
+            };
+
+            const res = await fetch('/api/admin/send_custom_email', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            const data = await res.json();
+
+            if (res.ok) {
+                const btn = document.getElementById('btn-launch-custom');
+                const originalText = btn.innerText;
+                btn.innerText = `✅ Custom Email Sent to ${targetUser.full_name}`;
+                btn.style.backgroundColor = 'var(--neon-green)';
+                document.getElementById('custom-subject').value = '';
+                document.getElementById('custom-body').value = '';
+                document.getElementById('custom-link').value = '';
+                document.getElementById('custom-red-flags').value = '';
+                await refreshAdminState();
+                setTimeout(() => {
+                    btn.innerText = originalText;
+                    btn.style.backgroundColor = '';
+                }, 2200);
+            } else {
+                alert(data.error || 'Could not send custom email.');
+            }
+        }
+
+        async function addNewUser(event) {
+            event.preventDefault();
+            const msgBox = document.getElementById('add-user-msg');
+            const payload = {
+                full_name: document.getElementById('new-user-name').value,
+                email: document.getElementById('new-user-email').value,
+                department: document.getElementById('new-user-dept').value,
+                password: document.getElementById('new-user-password').value
+            };
+
+            const res = await fetch('/api/admin/add_user', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            const data = await res.json();
+
+            if (res.ok) {
+                msgBox.className = 'status-msg ok';
+                msgBox.innerText = `✅ Provisioned ${payload.full_name} (${payload.email}). Ready for ThikaMail login.`;
+                event.target.reset();
+                await refreshAdminState();
+            } else {
+                msgBox.className = 'status-msg err';
+                msgBox.innerText = `❌ ${data.error || 'Failed to add user.'}`;
+            }
+        }
+
+        function openEditModal(userId) {
+            const user = cachedState.users.find(u => u.id === userId);
+            if (!user) return;
+            document.getElementById('edit-user-id').value = user.id;
+            document.getElementById('edit-user-email').value = user.email;
+            document.getElementById('edit-user-name').value = user.full_name;
+            document.getElementById('edit-user-dept').value = user.department;
+            document.getElementById('edit-user-hrn').value = user.hrn;
+            document.getElementById('edit-user-password').value = '';
+            document.getElementById('edit-user-msg').className = 'status-msg';
+            document.getElementById('edit-user-modal').style.display = 'flex';
+        }
+
+        function closeEditModal() {
+            document.getElementById('edit-user-modal').style.display = 'none';
+        }
+
+        async function saveUserEdits() {
+            const msgBox = document.getElementById('edit-user-msg');
+            const payload = {
+                user_id: document.getElementById('edit-user-id').value,
+                full_name: document.getElementById('edit-user-name').value,
+                department: document.getElementById('edit-user-dept').value,
+                hrn: document.getElementById('edit-user-hrn').value,
+                password: document.getElementById('edit-user-password').value
+            };
+
+            const res = await fetch('/api/admin/edit_user', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            const data = await res.json();
+
+            if (res.ok) {
+                closeEditModal();
+                await refreshAdminState();
+            } else {
+                msgBox.className = 'status-msg err';
+                msgBox.innerText = `❌ ${data.error || 'Failed to update user.'}`;
+            }
+        }
+
+        async function removeUser(userId) {
+            const user = cachedState.users.find(u => u.id === userId);
+            if (!user) return;
+            const confirmed = confirm(`Offboard ${user.full_name} (${user.email})?\n\nThis will immediately revoke their ThikaMail login access and remove their mailbox.`);
+            if (!confirmed) return;
+
+            const res = await fetch(`/api/admin/delete_user/${userId}`, { method: 'POST' });
+            if (res.ok) {
+                await refreshAdminState();
+            }
+        }
+
+        function openReportModal() {
+            document.getElementById('report-date').innerText = new Date().toLocaleString();
+            document.getElementById('rep-dispatched').innerText = cachedState.metrics.total_dispatched || 0;
+            document.getElementById('rep-failures').innerText = cachedState.metrics.total_failures || 0;
+            document.getElementById('rep-reported').innerText = cachedState.metrics.total_reported || 0;
+            document.getElementById('rep-avg-hrn').innerText = cachedState.metrics.avg_hrn || 50;
+
+            const tbody = document.getElementById('report-table-body');
+            tbody.innerHTML = '';
+            cachedState.users.forEach(emp => {
+                const diff = emp.adaptive_difficulty.toUpperCase();
+                const statusText = emp.hrn > 60 ? '🔴 High Vulnerability' : '🟢 Compliant / Safe';
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td><strong>${emp.full_name}</strong></td>
+                    <td>${emp.department}</td>
+                    <td><span style="font-size:0.75rem; background:#f1f5f9; padding:2px 6px; border-radius:4px; font-weight:bold;">${diff}</span></td>
+                    <td><strong>HRN: ${emp.hrn}</strong></td>
+                    <td>${statusText}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            const threatContainer = document.getElementById('report-threat-vectors');
+            if (!cachedState.threat_logs || cachedState.threat_logs.length === 0) {
+                threatContainer.innerHTML = '<p style="color:#64748b;">No security failures or compromised payloads recorded in the database.</p>';
+            } else {
+                threatContainer.innerHTML = cachedState.threat_logs.map(log => `
+                    <div style="background:#fff5f5; border-left:3px solid #ef4444; padding:8px 12px; margin-bottom:8px; border-radius:0 4px 4px 0;">
+                        <strong>Target:</strong> ${log.target_name} | <strong>Vector:</strong> ${log.subject} (${log.reason})
+                        <div style="font-size:0.8rem; color:#b91c1c; margin-top:3px;">Missed Red Flags: ${(log.red_flags || []).join(', ')}</div>
+                    </div>
+                `).join('');
+            }
+
+            const auditContainer = document.getElementById('report-audit-trail');
+            const recentAudits = (cachedState.audit_logs || []).slice(0, 8);
+            if (recentAudits.length === 0) {
+                auditContainer.innerHTML = '<p style="color:#64748b;">No audit entries logged.</p>';
+            } else {
+                auditContainer.innerHTML = recentAudits.map(a => `
+                    <div style="border-bottom:1px solid #e2e8f0; padding:5px 0;">
+                        <strong>[${a.severity} · ${a.category}]</strong> ${a.actor} — ${a.details} <span style="color:#64748b;">(${a.created_at})</span>
+                    </div>
+                `).join('');
+            }
+
+            document.getElementById('report-modal').style.display = 'flex';
+        }
+
+        refreshAdminState();
+        setInterval(refreshAdminState, 4000);
+    </script>
+</body>
+</html>

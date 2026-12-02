@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ThikaMail & Cyber-Guardian | Enterprise Login</title>
+    <style>
+        * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: #020130;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            color: #f8fafc;
+        }
+        .login-card {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 12px;
+            width: 100%;
+            max-width: 440px;
+            overflow: hidden;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+        }
+        .brand-header {
+            text-align: center;
+            padding: 26px 24px 18px;
+            border-bottom: 1px solid #334155;
+        }
+        .brand-badge {
+            display: inline-block;
+            background: rgba(16, 185, 129, 0.15);
+            color: #10b981;
+            border: 1px solid rgba(16, 185, 129, 0.35);
+            font-size: 0.7rem;
+            font-weight: 700;
+            padding: 3px 10px;
+            border-radius: 20px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+        .brand-header h1 {
+            margin: 0;
+            font-size: 1.4rem;
+            color: #f8fafc;
+        }
+        .brand-header p {
+            margin: 6px 0 0;
+            font-size: 0.82rem;
+            color: #94a3b8;
+        }
+        .tab-bar {
+            display: flex;
+            background: #0f172a;
+            border-bottom: 1px solid #334155;
+        }
+        .tab-btn {
+            flex: 1;
+            padding: 14px;
+            background: transparent;
+            border: none;
+            color: #94a3b8;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: 0.2s;
+        }
+        .tab-btn:hover { color: #f8fafc; }
+        .tab-btn.active-user {
+            color: #38bdf8;
+            border-bottom-color: #1a73e8;
+            background: #1e293b;
+        }
+        .tab-btn.active-admin {
+            color: #10b981;
+            border-bottom-color: #10b981;
+            background: #1e293b;
+        }
+        .form-panel {
+            padding: 24px;
+            display: none;
+        }
+        .form-panel.active { display: block; }
+        label {
+            display: block;
+            font-size: 0.82rem;
+            color: #cbd5e1;
+            margin-bottom: 6px;
+            margin-top: 14px;
+        }
+        label:first-of-type { margin-top: 0; }
+        input {
+            width: 100%;
+            padding: 11px 12px;
+            border-radius: 6px;
+            border: 1px solid #475569;
+            background: #0f172a;
+            color: #f8fafc;
+            font-size: 0.92rem;
+            outline: none;
+        }
+        input:focus { border-color: #3b82f6; }
+        .btn-submit {
+            width: 100%;
+            padding: 12px;
+            margin-top: 20px;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.95rem;
+            font-weight: bold;
+            cursor: pointer;
+            color: #fff;
+            transition: 0.2s;
+        }
+        .btn-user { background: #1a73e8; }
+        .btn-user:hover { background: #1557b0; }
+        .btn-admin { background: #10b981; color: #0f172a; }
+        .btn-admin:hover { background: #059669; color: #fff; }
+        .error-box {
+            background: rgba(239, 68, 68, 0.15);
+            border: 1px solid #ef4444;
+            color: #fca5a5;
+            padding: 10px 12px;
+            border-radius: 6px;
+            font-size: 0.84rem;
+            margin-bottom: 14px;
+        }
+        .hint-box {
+            margin-top: 18px;
+            padding-top: 14px;
+            border-top: 1px solid #334155;
+            font-size: 0.78rem;
+            color: #94a3b8;
+            line-height: 1.55;
+        }
+        .hint-box code {
+            background: #0f172a;
+            padding: 2px 6px;
+            border-radius: 4px;
+            color: #e2e8f0;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-card">
+        <div class="brand-header">
+            <span class="brand-badge">Closed-Loop Corporate Network</span>
+            <h1>AI-Driven Cyber-Guardian</h1>
+            <p>Thika MSME Internal Webmail &amp; Security Node</p>
+        </div>
+
+        <div class="tab-bar">
+            <button type="button" id="btn-tab-user" class="tab-btn" onclick="switchLoginTab('user')">📧 ThikaMail Staff</button>
+            <button type="button" id="btn-tab-admin" class="tab-btn" onclick="switchLoginTab('admin')">🛡️ Security Admin</button>
+        </div>
+
+        <!-- USER EMAIL LOGIN TAB -->
+        <div id="panel-user" class="form-panel">
+            {% if user_error %}
+            <div class="error-box">{{ user_error }}</div>
+            {% endif %}
+            <form action="/login/user" method="POST">
+                <label>Corporate Email (@thika.co.ke)</label>
+                <input type="email" name="email" placeholder="e.g. kamau.j@thika.co.ke" required>
+
+                <label>Corporate Password</label>
+                <input type="password" name="password" placeholder="Enter your ThikaMail password" required>
+
+                <button type="submit" class="btn-submit btn-user">Sign In to ThikaMail</button>
+            </form>
+            <div class="hint-box">
+                Proprietary internal webmail restricted to provisioned Thika MSME staff.<br>
+                Demo staff: <code>kamau.j@thika.co.ke</code> / <code>user123</code>
+            </div>
+        </div>
+
+        <!-- ADMIN LOGIN TAB -->
+        <div id="panel-admin" class="form-panel">
+            {% if admin_error %}
+            <div class="error-box">{{ admin_error }}</div>
+            {% endif %}
+            <form action="/login/admin" method="POST">
+                <label>Administrator Username</label>
+                <input type="text" name="username" placeholder="Enter admin username" required>
+
+                <label>Password</label>
+                <input type="password" name="password" placeholder="Enter admin password" required>
+
+                <button type="submit" class="btn-submit btn-admin">Access Security Console</button>
+            </form>
+            <div class="hint-box">
+                Authorized Security Operations Personnel Only.<br>
+                Default Admin: <code>admin</code> / <code>admin123</code>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function switchLoginTab(tab) {
+            document.getElementById('panel-user').classList.toggle('active', tab === 'user');
+            document.getElementById('panel-admin').classList.toggle('active', tab === 'admin');
+            document.getElementById('btn-tab-user').className = 'tab-btn' + (tab === 'user' ? ' active-user' : '');
+            document.getElementById('btn-tab-admin').className = 'tab-btn' + (tab === 'admin' ? ' active-admin' : '');
+        }
+        switchLoginTab("{{ active_tab | default('user') }}");
+    </script>
+</body>
+</html>

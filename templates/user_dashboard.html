@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ThikaMail | {{ user.full_name }}</title>
+    <style>
+        :root {
+            --neon-green: #10b981;
+            --neon-red: #ef4444;
+            --google-blue: #1a73e8;
+            --warning-amber: #f59e0b;
+        }
+
+        body {
+            margin: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            overflow: hidden;
+            background-color: #ffffff;
+            color: #202124;
+        }
+
+        .mail-header {
+            padding: 12px 24px;
+            border-bottom: 1px solid #e0e0e0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+        }
+
+        .header-left { display: flex; align-items: center; flex: 1; gap: 18px; }
+        .brand-wrap { display: flex; align-items: center; gap: 8px; }
+        .mail-logo { font-size: 1.35rem; color: #0f172a; font-weight: 800; letter-spacing: -0.5px; }
+        .mail-logo span { color: #1a73e8; }
+        .closed-loop-badge {
+            font-size: 0.68rem;
+            background: #e8f0fe;
+            color: #1967d2;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .mail-search {
+            flex: 1;
+            max-width: 480px;
+            padding: 10px 16px;
+            background: #f1f3f4;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.92rem;
+            outline: none;
+        }
+
+        .user-profile-bar { display: flex; align-items: center; gap: 12px; font-size: 0.85rem; }
+        .hrn-pill {
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-weight: bold;
+            font-size: 0.78rem;
+            background: #e6f4ea;
+            color: #137333;
+        }
+        .hrn-pill.risk { background: #fce8e6; color: #c5221f; }
+        .logout-link {
+            text-decoration: none;
+            color: #5f6368;
+            border: 1px solid #dadce0;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-weight: 500;
+        }
+        .logout-link:hover { background: #f1f3f4; color: #202124; }
+
+        .mail-body { display: flex; flex: 1; overflow: hidden; }
+
+        .mail-sidebar { width: 225px; padding: 15px 0; border-right: 1px solid #e0e0e0; }
+        .btn-compose {
+            margin: 0 16px 16px 16px;
+            width: calc(100% - 32px);
+            padding: 11px 14px;
+            background: #1a73e8;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(26, 115, 232, 0.25);
+            transition: 0.2s;
+        }
+        .btn-compose:hover { background: #1557b0; }
+
+        .sidebar-item {
+            padding: 10px 20px;
+            color: #3c4043;
+            border-radius: 0 20px 20px 0;
+            margin-right: 15px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .sidebar-item.active { background: #e8f0fe; color: #1967d2; font-weight: bold; }
+        .sidebar-item:hover:not(.active) { background: #f1f3f4; }
+
+        .sidebar-security-note {
+            margin: 24px 16px 0;
+            padding: 12px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 0.75rem;
+            color: #475569;
+            line-height: 1.45;
+        }
+
+        .mail-content { flex: 1; overflow-y: auto; background: #ffffff; position: relative; }
+
+        .email-row {
+            display: flex;
+            padding: 13px 22px;
+            border-bottom: 1px solid #e0e0e0;
+            cursor: pointer;
+            background: #f2f6fc;
+            font-weight: bold;
+            font-size: 0.9rem;
+            align-items: center;
+        }
+        .email-row.read { background: #ffffff; font-weight: normal; }
+        .email-row.interacted { opacity: 0.65; }
+        .email-row:hover { box-shadow: inset 1px 0 0 #dadce0, inset -1px 0 0 #dadce0, 0 1px 2px 0 rgba(60,64,67,.3); z-index: 1; }
+        .email-sender { width: 210px; text-overflow: ellipsis; overflow: hidden; white-space: nowrap; }
+        .email-subject { flex: 1; text-overflow: ellipsis; overflow: hidden; white-space: nowrap; }
+        .email-status { font-size: 0.72rem; padding: 2px 6px; border-radius: 4px; margin-left: 8px; }
+        .status-reported { background: #e6f4ea; color: #137333; border: 1px solid #ceead6; }
+        .status-clicked { background: #fce8e6; color: #c5221f; border: 1px solid #fad2cf; }
+        .status-hesitated { background: #fef3c7; color: #92400e; border: 1px solid #fde68a; }
+        .status-internal { background: #e8f0fe; color: #1967d2; border: 1px solid #d2e3fc; }
+
+        .email-view { padding: 25px 32px; display: none; max-width: 820px; }
+        .back-btn {
+            background: #f1f3f4;
+            border: none;
+            padding: 6px 14px;
+            border-radius: 16px;
+            cursor: pointer;
+            font-size: 0.84rem;
+            color: #3c4043;
+            margin-bottom: 16px;
+        }
+        .back-btn:hover { background: #e8eaed; }
+        .email-view-header { font-size: 1.35rem; font-weight: normal; margin: 0; color: #202124; }
+        .email-view-meta { display: flex; justify-content: space-between; align-items: center; margin-top: 15px; margin-bottom: 20px; }
+        .email-view-sender { font-size: 0.88rem; }
+        .email-view-sender strong { color: #202124; }
+        .email-view-sender span { color: #5f6368; }
+
+        .report-btn {
+            background-color: #fff;
+            border: 1px solid #dadce0;
+            color: #d93025;
+            padding: 8px 16px;
+            border-radius: 18px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .report-btn:hover:not(:disabled) { background-color: #fce8e6; border-color: #d93025; }
+        .report-btn:disabled { color: #9aa0a6; cursor: not-allowed; border-color: #f1f3f4; }
+
+        .email-body-content { font-size: 0.94rem; line-height: 1.6; color: #202124; }
+        .phishing-link { color: #1a73e8; text-decoration: underline; cursor: pointer; font-weight: bold; word-break: break-all; }
+        .phishing-link.disabled { color: #5f6368; text-decoration: none; cursor: default; }
+
+        .hesitation-alert {
+            background-color: #fffbeb;
+            border: 1px solid #fde68a;
+            border-radius: 6px;
+            padding: 12px;
+            margin-top: 15px;
+            font-size: 0.85rem;
+            color: #92400e;
+        }
+
+        /* --- SCANNER VIEW --- */
+        .scanner-view { padding: 25px 30px; display: none; max-width: 620px; margin: 0 auto; }
+        .scanner-header { font-size: 1.4rem; color: #202124; margin-bottom: 5px; }
+        .scanner-desc { color: #5f6368; font-size: 0.88rem; margin-bottom: 18px; }
+        .scanner-textarea {
+            width: 100%; height: 130px; padding: 12px; border: 1px solid #dadce0; border-radius: 8px; font-family: inherit; font-size: 0.9rem; resize: vertical; box-sizing: border-box; margin-bottom: 12px;
+        }
+        .scanner-textarea:focus { outline: none; border-color: var(--google-blue); box-shadow: 0 0 0 2px rgba(26,115,232,0.2); }
+        .btn-scan { background: var(--google-blue); color: white; border-radius: 4px; padding: 10px; width: 100%; font-weight: bold; border: none; cursor: pointer; }
+        .scan-results { margin-top: 20px; border: 1px solid #dadce0; border-radius: 8px; padding: 18px; display: none; background: #f8f9fa; }
+        .risk-meter-container { background: #e8eaed; border-radius: 4px; height: 10px; width: 100%; overflow: hidden; margin: 12px 0; }
+        .risk-meter-fill { height: 100%; width: 0%; transition: width 0.5s ease; }
+        .threat-pill { display: inline-block; padding: 4px 8px; border-radius: 12px; font-size: 0.78rem; font-weight: bold; margin-right: 5px; margin-bottom: 5px; }
+
+        /* --- MODALS --- */
+        .modal {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background-color: rgba(15, 23, 42, 0.92); z-index: 100; justify-content: center; align-items: center; box-sizing: border-box; padding: 20px;
+        }
+        .modal-content {
+            background-color: #1e293b; padding: 25px; border-radius: 10px; border: 2px solid var(--neon-red); max-width: 480px; width: 100%; text-align: center; color: #f8fafc; box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+        }
+        .modal-content.safe-modal { border-color: var(--neon-green); }
+        .modal-content.warning-modal { border-color: var(--warning-amber); }
+        .modal-content h2 { font-size: 1.3rem; margin-top: 0; }
+
+        /* --- COMPOSE INTERNAL EMAIL MODAL --- */
+        .compose-card {
+            background: #ffffff;
+            color: #202124;
+            border-radius: 10px;
+            padding: 24px;
+            width: 100%;
+            max-width: 500px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+        }
+        .compose-card h3 { margin: 0 0 6px 0; color: #0f172a; }
+        .compose-card p { margin: 0 0 14px 0; font-size: 0.8rem; color: #5f6368; }
+        .compose-card label { display: block; font-size: 0.8rem; font-weight: 600; color: #3c4043; margin: 10px 0 4px; }
+        .compose-card input, .compose-card select, .compose-card textarea {
+            width: 100%; padding: 9px 11px; border: 1px solid #dadce0; border-radius: 6px; font-size: 0.9rem; box-sizing: border-box; font-family: inherit;
+        }
+        .compose-card textarea { min-height: 95px; resize: vertical; }
+        .compose-err { color: #c5221f; background: #fce8e6; padding: 8px 10px; border-radius: 6px; font-size: 0.82rem; margin-top: 10px; display: none; }
+
+        .red-flag-box {
+            background-color: #0f172a;
+            border-left: 4px solid var(--neon-red);
+            padding: 12px 15px;
+            text-align: left;
+            border-radius: 0 6px 6px 0;
+            margin: 15px 0;
+            font-size: 0.88rem;
+        }
+        .red-flag-item { display: flex; align-items: flex-start; gap: 8px; margin-bottom: 8px; color: #f8fafc; }
+        .red-flag-item:last-child { margin-bottom: 0; }
+        .red-flag-badge { background: rgba(239, 68, 68, 0.25); color: #ef4444; font-weight: bold; padding: 2px 6px; border-radius: 4px; font-size: 0.72rem; white-space: nowrap; }
+        .modal-btn { background-color: #334155; color: white; margin-top: 15px; font-weight: bold; cursor: pointer; border: none; border-radius: 6px; }
+
+        /* --- FAKE BROWSER MODAL --- */
+        .fake-browser-window {
+            background: #ffffff; border-radius: 8px; width: 100%; max-width: 480px; overflow: hidden; box-shadow: 0 12px 30px rgba(0,0,0,0.6);
+        }
+        .browser-header { background: #f1f3f4; padding: 10px 15px; display: flex; align-items: center; border-bottom: 1px solid #dadce0; }
+        .browser-dots { color: #ea4335; letter-spacing: 2px; font-size: 12px; margin-right: 12px; font-weight: bold; }
+        .browser-url { background: #fff; border: 1px solid #dadce0; border-radius: 16px; padding: 4px 14px; font-size: 0.78rem; flex: 1; color: #5f6368; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .browser-close { background: #e8eaed; border: none; font-size: 0.9rem; cursor: pointer; color: #3c4043; margin-left: 10px; font-weight: bold; border-radius: 50%; width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; }
+        .browser-body { padding: 30px 25px; text-align: center; color: #202124; }
+        .auth-form input { width: 100%; padding: 10px 12px; margin-bottom: 12px; border: 1px solid #dadce0; border-radius: 4px; box-sizing: border-box; font-size: 0.95rem; }
+        .auth-form button { background: var(--google-blue); color: white; border: none; padding: 10px; width: 100%; border-radius: 4px; font-weight: bold; cursor: pointer; font-size: 0.95rem; }
+
+        /* --- QUIZ MODAL --- */
+        .quiz-modal-content {
+            background-color: #1e293b; padding: 25px; border-radius: 10px; border: 2px solid #3b82f6; max-width: 780px; width: 100%; color: #f8fafc; text-align: left;
+        }
+        .quiz-options-container { display: flex; gap: 15px; margin-top: 15px; }
+        .quiz-option { background: #334155; padding: 15px; border-radius: 8px; flex: 1; border: 2px solid transparent; cursor: pointer; transition: all 0.2s; word-break: break-word; }
+        .quiz-option:hover:not(.disabled) { border-color: var(--neon-green); transform: translateY(-2px); }
+        .quiz-option.disabled { cursor: default; }
+        .quiz-option.correct { border-color: var(--neon-green); background: rgba(16, 185, 129, 0.12); }
+        .quiz-option.wrong { border-color: var(--neon-red); opacity: 0.7; }
+        .quiz-header { font-size: 0.82rem; color: #94a3b8; border-bottom: 1px solid #475569; padding-bottom: 8px; margin-bottom: 10px; }
+        .quiz-body { font-size: 0.88rem; color: #cbd5e1; line-height: 1.4; }
+        .quiz-feedback { margin-top: 15px; padding: 14px; border-radius: 8px; display: none; font-size: 0.9rem; font-weight: bold; }
+        .quiz-red-flags-missed { background: #0f172a; border: 1px solid #ef4444; border-radius: 6px; padding: 10px 12px; margin-top: 10px; font-size: 0.82rem; color: #fca5a5; font-weight: normal; }
+    </style>
+</head>
+<body>
+    <div class="mail-header">
+        <div class="header-left">
+            <div class="brand-wrap">
+                <div class="mail-logo">Thika<span>Mail</span></div>
+                <span class="closed-loop-badge">🔒 Internal Zero-Trust Client</span>
+            </div>
+            <input type="text" id="search-input" class="mail-search" placeholder="Search corporate mail..." oninput="renderActiveList()">
+        </div>
+        <div class="user-profile-bar">
+            <div>
+                <strong>{{ user.full_name }}</strong>
+                <div style="font-size: 0.75rem; color: #5f6368;">{{ user.email }} ({{ user.department }})</div>
+            </div>
+            <span id="user-hrn-pill" class="hrn-pill {{ 'risk' if user.hrn > 60 else '' }}">HRN: {{ user.hrn }}</span>
+            <a href="/logout/user" class="logout-link">Sign out</a>
+        </div>
+    </div>
+
+    <div class="mail-body">
+        <div class="mail-sidebar">
+            <button type="button" class="btn-compose" onclick="openComposeModal()">✉️ Compose Mail</button>
+            <div class="sidebar-item active" id="tab-inbox" onclick="switchTab('inbox')">📥 Inbox</div>
+            <div class="sidebar-item" id="tab-sent" onclick="switchTab('sent')">📤 Sent Mail</div>
+            <div class="sidebar-item" id="tab-scanner" onclick="switchTab('scanner')">🛡️ Anti-Phishing Scanner</div>
+
+            <div class="sidebar-security-note">
+                <strong>Enterprise Policy:</strong><br>
+                Restricted to verified <code>@thika.co.ke</code> staff. Always inspect links or run suspicious messages through the Anti-Phishing Scanner before clicking.
+            </div>
+        </div>
+
+        <div class="mail-content">
+            <!-- Inbox List View -->
+            <div id="inbox-view">
+                <div id="inbox-list"><div style="padding: 30px; text-align: center; color: #5f6368;">Loading ThikaMail...</div></div>
+            </div>
+
+            <!-- Sent Mail List View -->
+            <div id="sent-view" style="display: none;">
+                <div id="sent-list"><div style="padding: 30px; text-align: center; color: #5f6368;">No sent messages yet.</div></div>
+            </div>
+
+            <!-- Individual Email View -->
+            <div id="email-view" class="email-view">
+                <button class="back-btn" onclick="switchTab('inbox')">← Back to Inbox</button>
+                <h2 class="email-view-header" id="ev-subject">Subject</h2>
+
+                <div class="email-view-meta">
+                    <div class="email-view-sender">
+                        <strong id="ev-sender-name">Sender Name</strong> <span id="ev-sender-email"></span>
+                        <div style="font-size: 0.8rem; color: #5f6368; margin-top: 4px;">to {{ user.email }}</div>
+                    </div>
+                    <button class="report-btn" id="report-btn">🚨 Report Phishing</button>
+                </div>
+
+                <div class="email-body-content" id="ev-body"></div>
+
+                <div id="ev-hesitation-notice" class="hesitation-alert" style="display: none;">
+                    <strong>⚠️ Suspicious Site Closed (Hesitation Recorded):</strong> You navigated away without submitting credentials or 2FA codes. If you suspect this email is unsafe, click <strong>"Report Phishing"</strong> above to safeguard your security rating.
+                </div>
+            </div>
+
+            <!-- Scanner View -->
+            <div id="scanner-view" class="scanner-view">
+                <h2 class="scanner-header">Anti-Phishing Analyzer</h2>
+                <p class="scanner-desc">Paste suspicious email content or links below to determine risk before clicking.</p>
+                <textarea class="scanner-textarea" id="scanner-input" placeholder="Paste email subject, body, or URLs here..."></textarea>
+                <button class="btn-scan" onclick="runScan()">🔍 Scan for Threats</button>
+
+                <div class="scan-results" id="scan-results">
+                    <h3 style="margin: 0 0 10px 0; font-size: 1.1rem; color: #202124;">Risk Assessment: <span id="scan-risk-text"></span></h3>
+                    <div class="risk-meter-container"><div class="risk-meter-fill" id="scan-meter"></div></div>
+                    <div style="margin-top: 15px;" id="scan-threats"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Compose Internal Email Modal -->
+    <div class="modal" id="compose-modal">
+        <div class="compose-card">
+            <h3>✉️ New Internal Corporate Message</h3>
+            <p>Closed-loop delivery: messages can only be sent to active <strong>@thika.co.ke</strong> staff.</p>
+
+            <label>Quick-Select Colleague:</label>
+            <select id="compose-colleague-select" onchange="fillRecipientEmail()">
+                <option value="">-- Choose a colleague or type address below --</option>
+            </select>
+
+            <label>Recipient Corporate Email:</label>
+            <input type="email" id="compose-to" placeholder="e.g. anitah.w@thika.co.ke">
+
+            <label>Subject:</label>
+            <input type="text" id="compose-subject" placeholder="Enter message subject">
+
+            <label>Message:</label>
+            <textarea id="compose-body" placeholder="Write your internal message..."></textarea>
+
+            <label>Internal Resource Link (Optional):</label>
+            <input type="text" id="compose-link" placeholder="e.g. https://intranet.thika.co.ke/docs">
+
+            <div id="compose-error" class="compose-err"></div>
+
+            <div style="display: flex; gap: 10px; margin-top: 16px;">
+                <button type="button" class="btn-scan" style="border-radius: 6px;" onclick="sendInternalMail()">Send Internal Email</button>
+                <button type="button" class="back-btn" style="margin: 0; border-radius: 6px; padding: 10px 16px;" onclick="closeModal('compose-modal')">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Fake Browser Modal -->
+    <div class="modal" id="fake-browser-modal">
+        <div class="fake-browser-window">
+            <div class="browser-header">
+                <div class="browser-dots">🔴 🟡 🟢</div>
+                <div class="browser-url" id="fb-url">http://external-fake-domain.com</div>
+                <button class="browser-close" onclick="closeFakeBrowser()" title="Hesitate &amp; Close Portal">✖</button>
+            </div>
+            <div class="browser-body" id="fb-body"></div>
+        </div>
+    </div>
+
+    <!-- Remediation & Action Modals -->
+    <div class="modal" id="remediation-modal">
+        <div class="modal-content" style="border-color: var(--neon-red);">
+            <h2 style="color: var(--neon-red);">🚨 Teachable Moment Activated</h2>
+            <p style="font-size: 0.92rem;" id="remediation-desc">You compromised security by falling for a simulated attack.</p>
+
+            <div style="text-align: left; margin-top: 12px; font-weight: bold; font-size: 0.88rem; color: #94a3b8;">
+                🚩 Red Flags Missed in this Scenario:
+            </div>
+            <div class="red-flag-box" id="remediation-red-flags"></div>
+
+            <p style="font-size: 0.85rem; color: var(--neon-red); font-weight: bold;">Your Human Risk Score (HRN) has increased (+15).</p>
+            <button class="modal-btn" onclick="startTrainingQuiz()" style="background-color: var(--google-blue); padding: 10px; width: 100%;">Start Mandatory Remediation Quiz</button>
+        </div>
+    </div>
+
+    <div class="modal" id="safe-action-modal">
+        <div class="modal-content safe-modal" id="safe-modal-content-box">
+            <h2 id="safe-modal-title">✅ Action Registered</h2>
+            <p style="font-size: 0.92rem;" id="safe-modal-text"></p>
+            <p style="font-size: 0.85rem; font-weight: bold;" id="safe-modal-subtext"></p>
+            <button class="modal-btn" onclick="closeModal('safe-action-modal')" style="padding: 8px 16px;">Close</button>
+        </div>
+    </div>
+
+    <!-- Remediation Training Quiz Modal -->
+    <div class="modal" id="quiz-modal">
+        <div class="quiz-modal-content">
+            <h2 id="quiz-title" style="color: #3b82f6; margin-top: 0;">Remediation Quiz: Spot the Phish (1/3)</h2>
+            <p style="font-size: 0.9rem; color: #cbd5e1;">Identify which of the following two emails is the <strong>UNSAFE (Phishing)</strong> attempt.</p>
+
+            <div class="quiz-options-container">
+                <div class="quiz-option" id="quiz-opt-A" onclick="selectQuizAnswer('A')">
+                    <div class="quiz-header">
+                        <strong>From:</strong> <span id="qa-sender"></span><br>
+                        <strong>Subject:</strong> <span id="qa-subject"></span>
+                    </div>
+                    <div class="quiz-body" id="qa-body"></div>
+                </div>
+                <div class="quiz-option" id="quiz-opt-B" onclick="selectQuizAnswer('B')">
+                    <div class="quiz-header">
+                        <strong>From:</strong> <span id="qb-sender"></span><br>
+                        <strong>Subject:</strong> <span id="qb-subject"></span>
+                    </div>
+                    <div class="quiz-body" id="qb-body"></div>
+                </div>
+            </div>
+
+            <div id="quiz-feedback" class="quiz-feedback"></div>
+            <button class="modal-btn" id="quiz-next-btn" style="display: none; width: 100%; background-color: var(--google-blue); padding: 10px;" onclick="nextQuizQuestion()">Next Question</button>
+        </div>
+    </div>
+
+    <script>
+        const quizDataPool = [
+            {
+                safe: { sender: "hr@thika.co.ke", subject: "Updated Office Policy", body: "Please review the updated HR policy on the internal drive: https://drive.google.com/a/thika.co.ke/hr-policy" },
+                unsafe: { sender: "hr-update@thika-portal.net", subject: "URGENT: Review HR Policy", body: "Review new HR policy immediately or face suspension. Click here: http://thika-portal.net/login" },
+                reason: "The unsafe email uses artificial urgency ('face suspension') and a fake .net domain instead of official .co.ke.",
+                missedRedFlags: ["Fake domain extension (.net instead of .co.ke)", "Urgency and disciplinary threat tactic"]
+            },
+            {
+                safe: { sender: "it-support@thika.co.ke", subject: "Scheduled Maintenance", body: "Scheduled maintenance for the email server this weekend. No action required." },
+                unsafe: { sender: "it-desk@thika-mail-security.com", subject: "Password Expiry Notice", body: "Your email password expires in 2 hours. Click here to keep your password: http://thika-mail-security.com/reset" },
+                reason: "IT will never ask you to keep your password via external links.",
+                missedRedFlags: ["External domain 'thika-mail-security.com'", "Short expiry time pressure (2 hours)"]
+            },
+            {
+                safe: { sender: "finance@thika.co.ke", subject: "Q3 Expense Template", body: "The Q3 Expense Report template is attached for your reference when filing." },
+                unsafe: { sender: "finance-dept@thika-finance.net", subject: "Overdue Invoice #88492", body: "Overdue invoice. Pay immediately to avoid legal action: http://thika-finance.net/pay" },
+                reason: "Phishers leverage legal fear to bypass operational verification.",
+                missedRedFlags: ["Threat of legal action", "Unverified third-party payment link"]
+            }
+        ];
+
+        let currentInbox = [];
+        let sentEmails = [];
+        let colleagues = [];
+        let currentTab = 'inbox';
+        let currentInteractiveEmailId = null;
+        let activeQuizState = { questions: [], currentIndex: 0, correctAnswer: '' };
+
+        async function fetchInbox() {
+            const res = await fetch('/api/user/inbox');
+            if (!res.ok) return;
+            const data = await res.json();
+            currentInbox = data.emails || [];
+            sentEmails = data.sent_emails || [];
+            colleagues = data.colleagues || [];
+
+            const pill = document.getElementById('user-hrn-pill');
+            pill.innerText = `HRN: ${data.user.hrn}`;
+            pill.className = data.user.hrn > 60 ? 'hrn-pill risk' : 'hrn-pill';
+
+            const select = document.getElementById('compose-colleague-select');
+            const prevVal = select.value;
+            select.innerHTML = '<option value="">-- Choose a colleague or type address below --</option>';
+            colleagues.forEach(c => {
+                const opt = document.createElement('option');
+                opt.value = c.email;
+                opt.textContent = `${c.full_name} (${c.department}) — ${c.email}`;
+                select.appendChild(opt);
+            });
+            if (prevVal) select.value = prevVal;
+
+            renderActiveList();
+        }
+
+        function switchTab(tab) {
+            currentTab = tab;
+            document.getElementById('tab-inbox').className = 'sidebar-item' + (tab === 'inbox' ? ' active' : '');
+            document.getElementById('tab-sent').className = 'sidebar-item' + (tab === 'sent' ? ' active' : '');
+            document.getElementById('tab-scanner').className = 'sidebar-item' + (tab === 'scanner' ? ' active' : '');
+            document.getElementById('inbox-view').style.display = tab === 'inbox' ? 'block' : 'none';
+            document.getElementById('sent-view').style.display = tab === 'sent' ? 'block' : 'none';
+            document.getElementById('email-view').style.display = 'none';
+            document.getElementById('scanner-view').style.display = tab === 'scanner' ? 'block' : 'none';
+            renderActiveList();
+        }
+
+        function renderActiveList() {
+            if (currentTab === 'inbox') renderInbox();
+            if (currentTab === 'sent') renderSent();
+        }
+
+        function renderInbox() {
+            const query = document.getElementById('search-input').value.toLowerCase();
+            const inboxList = document.getElementById('inbox-list');
+            inboxList.innerHTML = '';
+
+            const filtered = currentInbox.filter(e =>
+                e.subject.toLowerCase().includes(query) ||
+                e.sender_name.toLowerCase().includes(query) ||
+                e.body.toLowerCase().includes(query)
+            );
+
+            if (filtered.length === 0) {
+                inboxList.innerHTML = '<div style="padding: 35px; text-align: center; color: #5f6368;">No messages in your ThikaMail inbox.</div>';
+                return;
+            }
+
+            filtered.forEach(email => {
+                const row = document.createElement('div');
+                row.className = `email-row ${email.is_read ? 'read' : ''} ${email.action_status ? 'interacted' : ''}`;
+                row.onclick = () => openEmail(email.id);
+
+                let statusBadge = '';
+                if (email.action_status === 'reported') statusBadge = `<span class="email-status status-reported">Reported</span>`;
+                else if (email.action_status === 'clicked' || email.action_status === 'submitted') statusBadge = `<span class="email-status status-clicked">Compromised</span>`;
+                else if (email.hesitated) statusBadge = `<span class="email-status status-hesitated">Hesitated</span>`;
+                else if (email.sender_user_id) statusBadge = `<span class="email-status status-internal">Internal Colleague</span>`;
+
+                const senderDiv = document.createElement('div');
+                senderDiv.className = 'email-sender';
+                senderDiv.textContent = email.sender_name;
+
+                const subjectDiv = document.createElement('div');
+                subjectDiv.className = 'email-subject';
+                subjectDiv.textContent = email.subject + ' ';
+                subjectDiv.insertAdjacentHTML('beforeend', statusBadge);
+
+                row.appendChild(senderDiv);
+                row.appendChild(subjectDiv);
+                inboxList.appendChild(row);
+            });
+        }
+
+        function renderSent() {
+            const query = document.getElementById('search-input').value.toLowerCase();
+            const sentList = document.getElementById('sent-list');
+            sentList.innerHTML = '';
+
+            const filtered = sentEmails.filter(e =>
+                e.subject.toLowerCase().includes(query) ||
+                e.recipient_name.toLowerCase().includes(query) ||
+                e.body.toLowerCase().includes(query)
+            );
+
+            if (filtered.length === 0) {
+                sentList.innerHTML = '<div style="padding: 35px; text-align: center; color: #5f6368;">No sent internal emails yet. Click "Compose Mail" to message a colleague.</div>';
+                return;
+            }
+
+            filtered.forEach(email => {
+                const row = document.createElement('div');
+                row.className = 'email-row read';
+                row.style.cursor = 'default';
+                row.innerHTML = `
+                    <div class="email-sender">To: ${email.recipient_name}</div>
+                    <div class="email-subject">${email.subject} <span style="color:#5f6368; font-weight:normal;">— ${email.body}</span></div>
+                `;
+                sentList.appendChild(row);
+            });
+        }
+
+        function openComposeModal() {
+            document.getElementById('compose-error').style.display = 'none';
+            document.getElementById('compose-modal').style.display = 'flex';
+        }
+
+        function fillRecipientEmail() {
+            const val = document.getElementById('compose-colleague-select').value;
+            if (val) document.getElementById('compose-to').value = val;
+        }
+
+        async function sendInternalMail() {
+            const errBox = document.getElementById('compose-error');
+            errBox.style.display = 'none';
+
+            const payload = {
+                recipient_email: document.getElementById('compose-to').value,
+                subject: document.getElementById('compose-subject').value,
+                body: document.getElementById('compose-body').value,
+                link: document.getElementById('compose-link').value
+            };
+
+            const res = await fetch('/api/user/compose', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            const data = await res.json();
+
+            if (res.ok) {
+                document.getElementById('compose-to').value = '';
+                document.getElementById('compose-subject').value = '';
+                document.getElementById('compose-body').value = '';
+                document.getElementById('compose-link').value = '';
+                document.getElementById('compose-colleague-select').value = '';
+                closeModal('compose-modal');
+                await fetchInbox();
+                switchTab('sent');
+            } else {
+                errBox.innerText = data.error || 'Failed to deliver internal email.';
+                errBox.style.display = 'block';
+            }
+        }
+
+        async function openEmail(id) {
+            const email = currentInbox.find(e => e.id === id);
+            if (!email) return;
+
+            if (!email.is_read) {
+                email.is_read = 1;
+                await fetch(`/api/user/email/${id}/read`, { method: 'POST' });
+            }
+
+            document.getElementById('inbox-view').style.display = 'none';
+            document.getElementById('sent-view').style.display = 'none';
+            document.getElementById('email-view').style.display = 'block';
+
+            document.getElementById('ev-subject').innerText = email.subject;
+            document.getElementById('ev-sender-name').innerText = email.sender_name;
+            document.getElementById('ev-sender-email').innerText = `<${email.sender_email}>`;
+
+            const bodyContainer = document.getElementById('ev-body');
+            bodyContainer.innerHTML = '';
+            const p = document.createElement('p');
+            p.textContent = email.body;
+            bodyContainer.appendChild(p);
+
+            if (email.link) {
+                const linkWrap = document.createElement('div');
+                linkWrap.style.marginTop = '16px';
+                if (email.action_status) {
+                    const span = document.createElement('span');
+                    span.className = 'phishing-link disabled';
+                    span.textContent = email.link + ' (Link disabled)';
+                    linkWrap.appendChild(span);
+                } else {
+                    const a = document.createElement('a');
+                    a.className = 'phishing-link';
+                    a.textContent = email.link;
+                    a.onclick = () => handleLinkClick(id);
+                    linkWrap.appendChild(a);
+                }
+                bodyContainer.appendChild(linkWrap);
+            }
+
+            const hesitationNotice = document.getElementById('ev-hesitation-notice');
+            hesitationNotice.style.display = (email.hesitated && !email.action_status) ? 'block' : 'none';
+
+            const reportBtn = document.getElementById('report-btn');
+            if (email.action_status) {
+                reportBtn.disabled = true;
+                reportBtn.innerText = email.action_status === 'reported' ? "Already Reported" : "Action Logged";
+                reportBtn.onclick = null;
+            } else {
+                reportBtn.disabled = false;
+                reportBtn.innerText = "🚨 Report Phishing";
+                reportBtn.onclick = () => handleReportClick(id);
+            }
+        }
+
+        async function handleLinkClick(emailId) {
+            const email = currentInbox.find(e => e.id === emailId);
+            if (!email) return;
+
+            if (email.is_safe === 1) {
+                await fetch(`/api/user/email/${emailId}/action`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ action: 'click_safe' })
+                });
+                await fetchInbox();
+
+                const safeModalContent = document.getElementById('safe-modal-content-box');
+                safeModalContent.className = "modal-content safe-modal";
+                document.getElementById('safe-modal-title').innerHTML = "✅ Legitimate Action Registered";
+                document.getElementById('safe-modal-title').style.color = "var(--neon-green)";
+                document.getElementById('safe-modal-text').innerText = "You clicked a secure, verified internal link.";
+                document.getElementById('safe-modal-subtext').innerText = "No negative impact on your Human Risk Score (HRN).";
+                document.getElementById('safe-modal-subtext').style.color = "var(--neon-green)";
+                document.getElementById('safe-action-modal').style.display = 'flex';
+                openEmail(emailId);
+                return;
+            }
+
+            if (email.email_type === 'login' || email.email_type === '2fa') {
+                currentInteractiveEmailId = emailId;
+                document.getElementById('fb-url').innerText = email.link;
+
+                let formHTML = '';
+                if (email.email_type === 'login') {
+                    formHTML = `
+                        <h3 style="margin-top:0;">Thika Employee Portal</h3>
+                        <p style="font-size: 0.88rem; color: #5f6368; margin-bottom: 20px;">Sign in to access corporate resources.</p>
+                        <div class="auth-form">
+                            <input type="text" placeholder="Corporate Email Address">
+                            <input type="password" placeholder="Password">
+                            <button onclick="submitFakeForm()">Sign In</button>
+                        </div>
+                    `;
+                } else {
+                    formHTML = `
+                        <h3 style="margin-top:0;">Two-Factor Authentication</h3>
+                        <p style="font-size: 0.88rem; color: #5f6368; margin-bottom: 20px;">An authentication code is required to complete session verification.</p>
+                        <div class="auth-form">
+                            <input type="text" placeholder="Enter 6-digit OTP Code" maxlength="6" style="text-align: center; letter-spacing: 5px; font-size: 1.2rem; font-weight: bold;">
+                            <button onclick="submitFakeForm()">Verify Code</button>
+                        </div>
+                    `;
+                }
+                document.getElementById('fb-body').innerHTML = formHTML;
+                document.getElementById('fake-browser-modal').style.display = 'flex';
+            } else {
+                await triggerFailure(emailId, "Clicked Phishing Link");
+            }
+        }
+
+        async function closeFakeBrowser() {
+            document.getElementById('fake-browser-modal').style.display = 'none';
+            if (currentInteractiveEmailId) {
+                const targetId = currentInteractiveEmailId;
+                currentInteractiveEmailId = null;
+                await fetch(`/api/user/email/${targetId}/hesitate`, { method: 'POST' });
+                await fetchInbox();
+                openEmail(targetId);
+            }
+        }
+
+        async function submitFakeForm() {
+            document.getElementById('fake-browser-modal').style.display = 'none';
+            if (currentInteractiveEmailId) {
+                const targetId = currentInteractiveEmailId;
+                const email = currentInbox.find(e => e.id === targetId);
+                currentInteractiveEmailId = null;
+                const failReason = (email && email.email_type === '2fa')
+                    ? "Submitted 2FA Code to Phishing Site"
+                    : "Submitted Credentials to Fake Login";
+                await triggerFailure(targetId, failReason);
+            }
+        }
+
+        async function handleReportClick(emailId) {
+            const res = await fetch(`/api/user/email/${emailId}/action`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ action: 'report' })
+            });
+            const data = await res.json();
+            await fetchInbox();
+
+            if (data.false_alarm) {
+                const safeModalContent = document.getElementById('safe-modal-content-box');
+                safeModalContent.className = "modal-content warning-modal";
+                document.getElementById('safe-modal-title').innerHTML = "⚠️ False Alarm Logged";
+                document.getElementById('safe-modal-title').style.color = "#f59e0b";
+                document.getElementById('safe-modal-text').innerText = "You reported a legitimate internal email as phishing. While caution is good, false alarms waste IT resources.";
+                document.getElementById('safe-modal-subtext').innerText = "Your HRN score has slightly increased (+7).";
+                document.getElementById('safe-modal-subtext').style.color = "#f59e0b";
+                document.getElementById('safe-action-modal').style.display = 'flex';
+            } else {
+                alert("Phishing attempt reported successfully! Good catch. Your Human Risk Score (HRN) has improved (-10).");
+            }
+            openEmail(emailId);
+        }
+
+        async function triggerFailure(emailId, reasonText) {
+            const email = currentInbox.find(e => e.id === emailId);
+            await fetch(`/api/user/email/${emailId}/action`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ action: 'fail', reason: reasonText })
+            });
+            await fetchInbox();
+
+            document.getElementById('remediation-desc').innerText = `Failure Cause: ${reasonText}`;
+            const redFlagsContainer = document.getElementById('remediation-red-flags');
+            redFlagsContainer.innerHTML = (email.red_flags || []).map(flag => `
+                <div class="red-flag-item">
+                    <span class="red-flag-badge">MISSED</span>
+                    <div>${flag}</div>
+                </div>
+            `).join('');
+
+            document.getElementById('remediation-modal').style.display = 'flex';
+            openEmail(emailId);
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+        }
+
+        // --- REMEDIATION QUIZ ---
+        function startTrainingQuiz() {
+            closeModal('remediation-modal');
+            let shuffled = [...quizDataPool].sort(() => 0.5 - Math.random());
+            activeQuizState.questions = shuffled.slice(0, 3);
+            activeQuizState.currentIndex = 0;
+            document.getElementById('quiz-modal').style.display = 'flex';
+            renderQuizQuestion();
+        }
+
+        function renderQuizQuestion() {
+            const index = activeQuizState.currentIndex;
+            const data = activeQuizState.questions[index];
+            document.getElementById('quiz-title').innerText = `Remediation Quiz: Spot the Phish (${index + 1}/3)`;
+
+            const isUnsafeA = Math.random() > 0.5;
+            activeQuizState.correctAnswer = isUnsafeA ? 'A' : 'B';
+
+            const optA = isUnsafeA ? data.unsafe : data.safe;
+            const optB = isUnsafeA ? data.safe : data.unsafe;
+
+            document.getElementById('qa-sender').innerText = optA.sender;
+            document.getElementById('qa-subject').innerText = optA.subject;
+            document.getElementById('qa-body').innerText = optA.body;
+
+            document.getElementById('qb-sender').innerText = optB.sender;
+            document.getElementById('qb-subject').innerText = optB.subject;
+            document.getElementById('qb-body').innerText = optB.body;
+
+            document.getElementById('quiz-opt-A').className = "quiz-option";
+            document.getElementById('quiz-opt-B').className = "quiz-option";
+            document.getElementById('quiz-feedback').style.display = "none";
+            document.getElementById('quiz-next-btn').style.display = "none";
+        }
+
+        function selectQuizAnswer(selectedOption) {
+            if (document.getElementById('quiz-feedback').style.display === "block") return;
+
+            const isCorrect = selectedOption === activeQuizState.correctAnswer;
+            const feedbackBox = document.getElementById('quiz-feedback');
+            const data = activeQuizState.questions[activeQuizState.currentIndex];
+
+            document.getElementById('quiz-opt-A').classList.add('disabled');
+            document.getElementById('quiz-opt-B').classList.add('disabled');
+
+            const redFlagsListHTML = data.missedRedFlags.map(rf => `<li>🚩 ${rf}</li>`).join('');
+
+            if (isCorrect) {
+                document.getElementById(`quiz-opt-${selectedOption}`).classList.add('correct');
+                feedbackBox.style.backgroundColor = "rgba(16, 185, 129, 0.15)";
+                feedbackBox.style.color = "var(--neon-green)";
+                feedbackBox.innerHTML = `
+                    ✅ Correct! You identified the phishing attempt.
+                    <div style="font-weight:normal; font-size: 0.85rem; margin-top:5px; color: #e2e8f0;">${data.reason}</div>
+                `;
+            } else {
+                document.getElementById(`quiz-opt-${selectedOption}`).classList.add('wrong');
+                document.getElementById(`quiz-opt-${activeQuizState.correctAnswer}`).classList.add('correct');
+                feedbackBox.style.backgroundColor = "rgba(239, 68, 68, 0.15)";
+                feedbackBox.style.color = "var(--neon-red)";
+                feedbackBox.innerHTML = `
+                    ❌ Incorrect. Option ${activeQuizState.correctAnswer} was the unsafe phishing email.
+                    <div class="quiz-red-flags-missed">
+                        <strong>Red Flags Missed in this Question:</strong>
+                        <ul style="margin: 5px 0 0 0; padding-left: 18px;">${redFlagsListHTML}</ul>
+                    </div>
+                `;
+            }
+
+            feedbackBox.style.display = "block";
+            const btn = document.getElementById('quiz-next-btn');
+            btn.innerText = activeQuizState.currentIndex === 2 ? "Finish Remediation" : "Next Question";
+            btn.style.display = "block";
+        }
+
+        function nextQuizQuestion() {
+            activeQuizState.currentIndex++;
+            if (activeQuizState.currentIndex < 3) {
+                renderQuizQuestion();
+            } else {
+                closeModal('quiz-modal');
+                alert("Remediation Training Completed! Always scrutinize sender domains and hesitate before entering credentials or OTP codes.");
+            }
+        }
+
+        // --- ANTI-PHISHING SCANNER LOGIC ---
+        function runScan() {
+            const text = document.getElementById('scanner-input').value.toLowerCase();
+            if (!text.trim()) return;
+            document.getElementById('scan-results').style.display = 'block';
+            let score = 5;
+            let threats = [];
+
+            if (text.includes('http://') && !text.includes('https://')) { score += 25; threats.push("Insecure HTTP Link"); }
+            if (text.includes('urgent') || text.includes('immediately')) { score += 15; threats.push("Urgency Indicator"); }
+            if (text.includes('verify') || text.includes('login') || text.includes('2fa') || text.includes('otp')) { score += 30; threats.push("Credential/OTP Harvest Request"); }
+            if (text.includes('penalty') || text.includes('invoice') || text.includes('audit')) { score += 20; threats.push("Financial Threat Tactic"); }
+            if (text.includes('.sh') || text.includes('.net') || text.includes('.cc') || text.includes('-verify')) { score += 20; threats.push("Suspicious Top-Level Domain"); }
+
+            score = Math.min(score, 98);
+            if (score < 20 && text.length > 10) score = Math.floor(Math.random() * 10) + 2;
+
+            const meter = document.getElementById('scan-meter');
+            const riskText = document.getElementById('scan-risk-text');
+            const threatContainer = document.getElementById('scan-threats');
+
+            meter.style.width = `${score}%`;
+            threatContainer.innerHTML = '';
+
+            if (score > 60) {
+                meter.style.backgroundColor = '#ef4444';
+                riskText.innerText = `${score}% (High Risk Phishing Threat)`;
+                riskText.style.color = '#ef4444';
+            } else if (score > 30) {
+                meter.style.backgroundColor = '#f59e0b';
+                riskText.innerText = `${score}% (Moderate Risk / Suspicious)`;
+                riskText.style.color = '#f59e0b';
+            } else {
+                meter.style.backgroundColor = '#10b981';
+                riskText.innerText = `${score}% (Low Risk / Likely Safe)`;
+                riskText.style.color = '#10b981';
+                threats.push("No obvious threats");
+            }
+            threats.forEach(t => {
+                const pill = document.createElement('span');
+                pill.className = 'threat-pill';
+                pill.innerText = t;
+                pill.style.backgroundColor = score > 60 ? '#fee2e2' : (score > 30 ? '#fef3c7' : '#e6f4ea');
+                pill.style.color = score > 60 ? '#991b1b' : (score > 30 ? '#92400e' : '#166534');
+                threatContainer.appendChild(pill);
+            });
+        }
+
+        fetchInbox();
+        setInterval(fetchInbox, 3000);
+    </script>
+</body>
+</html>
